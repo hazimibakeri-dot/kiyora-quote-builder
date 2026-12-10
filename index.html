@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ms-MY"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Kiyora Quote Builder</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f2f5f8;color:#18253b;font:1rem/1.55 system-ui,sans-serif}
+header{background:#142747;color:#fff;padding:1.8rem 0 2.2rem}
+.wrap{width:min(100% - 2rem,64rem);margin:auto}
+.eyebrow{font-weight:750;font-size:.76rem;letter-spacing:.15em;text-transform:uppercase;color:#abe9da;margin:0}
+header h1{font-size:clamp(2rem,6vw,3rem);margin:.25rem 0;line-height:1.15}
+header p:last-child{margin:.7rem 0 0;color:#d7e6fb}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;margin-top:1rem;margin-bottom:1.5rem}
+.card{min-width:0;background:white;border:1px solid #d5deeb;border-radius:1rem;padding:clamp(1rem,3vw,1.5rem);box-shadow:0 8px 22px #1427470d}
+h2{margin:0;font-size:1.2rem} h3{margin:.9rem 0 .4rem;font-size:1rem}
+label{display:block;font-weight:650;font-size:.9rem} input,textarea{font:inherit;color:inherit;width:100%;border:1px solid #8493aa;border-radius:.5rem;padding:.55rem;margin:.25rem 0 .65rem;background:#fff}
+textarea{resize:vertical;min-height:4.1rem} #customer{min-height:10.5rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.75rem}
+p{margin:.45rem 0 .7rem}.hint{color:#465571;font-size:.84rem}
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.55rem}
+button{font:inherit;font-weight:730;background:#116a5d;color:#fff;border:1px solid #116a5d;border-radius:.52rem;padding:.58rem .82rem;cursor:pointer}
+button.secondary{background:white;color:#175d54}
+:focus-visible{outline:3px solid #b76d00;outline-offset:3px}
+.hero{background:#e9f5f1;border-radius:.75rem;padding:.85rem;margin:.7rem 0}
+.hero strong{font-size:clamp(1.45rem,4vw,2.3rem);display:block;line-height:1.2;overflow-wrap:anywhere}
+dl{margin:.4rem 0 1rem}
+dl div{display:grid;grid-template-columns:1fr auto;gap:.5rem;border-bottom:1px solid #e1e7ef;padding:.5rem 0;font-size:.9rem}
+dd{margin:0;font-weight:700;overflow-wrap:anywhere;text-align:right}
+#error{color:#a3202e;font-weight:650;margin:.3rem 0}#error:empty,#status:empty{display:none}
+#status{font-size:.9rem;color:#18574d}
+@media(max-width:720px){main.wrap{grid-template-columns:1fr}}
+@media(max-width:350px){.grid,dl div{grid-template-columns:1fr}dd{text-align:left}}
+</style></head>
+<body><header><div class="wrap"><p class="eyebrow">Kiyora Tech · Alat dalaman</p><h1>Kiyora Quote Builder</h1><p>Kira harga projek dan caj tahunan, kemudian salin ringkasan untuk pelanggan.</p></div></header>
+<main class="wrap">
+<section class="card" aria-labelledby="form-title"><h2 id="form-title">Butiran sebut harga</h2>
+<form id="quote" novalidate>
+<label for="project">Nama projek<input id="project" maxlength="100" placeholder="Contoh: Laman web syarikat"></label>
+<label for="scope">Skop ringkas<textarea id="scope" maxlength="750" rows="2" placeholder="Contoh: 5 halaman, paparan mudah alih dan butang WhatsApp"></textarea></label>
+<h3>Kos dalaman, sekali bayar</h3>
+<div class="grid">
+<label for="work">Kos kerja (RM)<input id="work" inputmode="decimal" maxlength="10" placeholder="0.00"></label>
+<label for="extra">Kos lain (RM)<input id="extra" inputmode="decimal" maxlength="10" placeholder="0.00"></label>
+</div>
+<label for="margin">Margin kasar sasaran (%)<input id="margin" inputmode="decimal" maxlength="5" placeholder="0" aria-describedby="margin-help"></label>
+<p class="hint" id="margin-help">Margin dikira daripada harga jual. Kos RM1,000 dengan margin 20% memberi harga RM1,250.</p>
+<h3>Caj tahunan kepada pelanggan</h3>
+<p class="hint">Caj ini ditambah selepas margin projek dikira. Isi 0 jika pelanggan bayar terus kepada penyedia.</p>
+<div class="grid">
+<label for="domain">Domain (RM)<input id="domain" inputmode="decimal" maxlength="10" placeholder="0.00"></label>
+<label for="hosting">Hosting (RM)<input id="hosting" inputmode="decimal" maxlength="10" placeholder="0.00"></label>
+<label for="support">Penyelenggaraan (RM)<input id="support" inputmode="decimal" maxlength="10" placeholder="0.00"></label>
+</div>
+<div class="actions"><button type="submit">Kira sebut harga</button><button type="button" class="secondary" id="example">Isi contoh</button><button type="reset" class="secondary">Kosongkan</button></div>
+<p id="error" role="alert"></p>
+</form></section>
+<section class="card" aria-labelledby="result-title"><h2 id="result-title">Anggaran sebut harga</h2>
+<p id="empty" class="hint">Isi butiran atau klik “Isi contoh”. Semak hasil sebelum berkongsi.</p>
+<div id="result" hidden>
+<div class="hero" aria-live="polite"><span>Jumlah tahun pertama</span><strong id="first"></strong></div>
+<dl><div><dt>Harga projek (sekali bayar)</dt><dd id="oneoff"></dd></div><div><dt>Anggaran pembaharuan setahun</dt><dd id="renew"></dd></div><div><dt>Untung kasar projek (dalaman)</dt><dd id="profit"></dd></div></dl>
+<label for="customer">Teks untuk pelanggan<textarea id="customer" readonly></textarea></label>
+<button type="button" id="copy">Salin untuk pelanggan</button>
+<p id="status" role="status"></p>
+</div>
+<p class="hint">Anggaran sahaja. Tiada SST, diskaun atau deposit dikira. Tiada data dihantar atau disimpan.</p>
+</section></main>
+<script>
+'use strict';
+(function (root) {
+  function hundredths(raw, name, max) {
+    const input = String(raw ?? '').trim();
+    if (input === '') return 0;
+    if (!/^\d{1,7}(?:[.,]\d{1,2})?$/.test(input)) throw new Error(name + ': masukkan nombor positif dengan maksimum dua tempat perpuluhan, tanpa pemisah ribu.');
+    const [whole, fraction = ''] = input.replace(',', '.').split('.');
+    const value = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+    if (value > max) throw new Error(name + ': nilai melebihi had.');
+    return value;
+  }
+  function calculateQuote({ work, extra, domain, hosting, support, margin } = {}) {
+    const amount = (x, name) => hundredths(x, name, 100000000);
+    const cost = amount(work, 'Kos kerja') + amount(extra, 'Kos sekali bayar lain');
+    const marginBp = hundredths(margin, 'Margin kasar (mestilah kurang daripada 100%)', 9999);
+    const denominator = 10000n - BigInt(marginBp);
+    const project = Number((BigInt(cost) * 10000n + denominator - 1n) / denominator);
+    const annual = amount(domain, 'Domain') + amount(hosting, 'Hosting') + amount(support, 'Penyelenggaraan');
+    return { cost, project, annual, firstYear: project + annual, profit: project - cost };
+  }
+  if (typeof module === 'object' && module.exports) module.exports = { calculateQuote };
+  else root.calculateQuote = calculateQuote;
+})(globalThis);
+
+const by = id => document.getElementById(id);
+const keys = ['work','extra','domain','hosting','support','margin'];
+const number = new Intl.NumberFormat('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rm = cents => 'RM' + number.format(cents / 100);
+function clear() {
+  by('status').textContent=''; by('error').textContent=''; by('result').hidden=true;
+  by('empty').hidden=false; by('customer').value='';
+}
+function render() {
+  clear();
+  try {
+    const q = calculateQuote(Object.fromEntries(keys.map(key=>[key,by(key).value])));
+    by('first').textContent=rm(q.firstYear); by('oneoff').textContent=rm(q.project);
+    by('renew').textContent=rm(q.annual); by('profit').textContent=rm(q.profit);
+    const heading=by('project').value.trim() || 'Projek laman web';
+    const scope=by('scope').value.trim();
+    by('customer').value=[
+      'ANGGARAN SEBUT HARGA | KIYORA TECH', 'Projek: '+heading,
+      ...(scope ? ['Skop: '+scope] : []), '',
+      'Harga projek (sekali bayar): '+rm(q.project),
+      'Caj tahunan: '+rm(q.annual), 'Jumlah tahun pertama: '+rm(q.firstYear),
+      'Anggaran pembaharuan tahunan: '+rm(q.annual)+' jika caj tidak berubah.',
+      '', 'Tertakluk kepada pengesahan skop. SST, diskaun dan deposit tidak termasuk dalam pengiraan ini.'
+    ].join('\n');
+    by('empty').hidden=true; by('result').hidden=false;
+  } catch(e) { by('error').textContent=e.message; }
+}
+by('quote').addEventListener('submit',e=>{e.preventDefault(); render();});
+by('quote').addEventListener('input',clear);
+by('quote').addEventListener('reset',clear);
+by('example').addEventListener('click',()=>{
+  for (const [key,value] of Object.entries({project:'Laman web syarikat',scope:'5 halaman, paparan mudah alih dan butang WhatsApp.',work:'900',extra:'100',domain:'60',hosting:'180',support:'0',margin:'20'})) by(key).value=value;
+  render();
+});
+by('copy').addEventListener('click',async ()=>{
+  const box=by('customer');
+  try {
+    if (!navigator.clipboard) throw new Error('Tiada akses papan klip');
+    await navigator.clipboard.writeText(box.value);
+    by('status').textContent='Teks disalin. Semak sebelum hantar.';
+  } catch {
+    box.focus(); box.select();
+    by('status').textContent='Teks dipilih. Guna Salin jika pelayar tidak benarkan salinan automatik.';
+  }
+});
+</script></body></html>
